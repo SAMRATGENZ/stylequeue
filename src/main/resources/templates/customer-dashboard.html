@@ -1,0 +1,209 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Customer Dashboard | StyleQueue</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+    <style>
+        .dash-bg {
+            position: relative;
+            min-height: 100vh;
+            overflow-x: hidden;
+        }
+        .dash-bg::before {
+            content: "";
+            position: fixed;
+            inset: 0;
+            z-index: -1;
+            background: linear-gradient(rgba(14, 14, 18, 0.72), rgba(14, 14, 18, 0.86)),
+            url('/images/hero-salon.jpeg') center/cover no-repeat;
+            filter: blur(8px);
+            transform: scale(1.06);
+            transition: background 0.45s ease;
+        }
+        [data-theme="light"] .dash-bg::before {
+            background: linear-gradient(rgba(245, 239, 228, 0.76), rgba(240, 232, 218, 0.86)),
+            url('/images/hero-salon.jpeg') center/cover no-repeat;
+        }
+        .glass-panel {
+            background: rgba(24, 24, 32, 0.82);
+            backdrop-filter: blur(14px);
+            border: 1px solid rgba(212, 175, 55, 0.35);
+            border-radius: 16px;
+            color: #f5f2eb;
+            transition: background 0.45s ease, color 0.45s ease;
+        }
+        [data-theme="light"] .glass-panel {
+            background: rgba(255, 252, 246, 0.88);
+            color: #1f1f24;
+        }
+        .glass-panel .table {
+            --bs-table-bg: transparent;
+            color: inherit;
+        }
+        @media (max-width: 576px) {
+            .navbar-brand { font-size: 1rem; }
+            .table { font-size: 0.85rem; }
+        }
+    </style>
+</head>
+<body class="dash-bg">
+<nav class="navbar navbar-expand-lg navbar-dark navbar-luxury py-3">
+    <div class="container">
+        <span class="navbar-brand fw-bold brand-font text-gold">
+            <svg width="30" height="30" viewBox="0 0 40 40" fill="none" xmlns="http://www.w3.org/2000/svg" class="me-2 align-middle">
+                <circle cx="20" cy="20" r="18" stroke="#d4af37" stroke-width="2"/>
+                <circle cx="20" cy="20" r="14" stroke="#d4af37" stroke-width="0.8" stroke-opacity="0.55"/>
+                <text x="20" y="25" text-anchor="middle" fill="#d4af37" font-family="Playfair Display, serif" font-size="14" font-weight="700" letter-spacing="1">SQ</text>
+            </svg>Welcome, <span th:text="${customer.name}">Customer</span>
+        </span>
+        <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#custNav">
+            <span class="navbar-toggler-icon"></span>
+        </button>
+        <div class="collapse navbar-collapse justify-content-end mt-2 mt-lg-0" id="custNav">
+            <div class="d-flex flex-column flex-lg-row gap-2 align-items-stretch align-items-lg-center">
+                <button id="themeToggle" class="btn btn-sm theme-toggle-btn" type="button" onclick="toggleTheme()">☀️ Light</button>
+                <a th:href="@{/queue/live}" class="btn btn-outline-warning btn-sm"><span class="live-dot"></span>Live Queue</a>
+                <form th:action="@{/logout}" method="post" class="m-0">
+                    <button class="btn btn-outline-light btn-sm w-100" type="submit">Logout</button>
+                </form>
+            </div>
+        </div>
+    </div>
+</nav>
+
+<div class="container my-4 fade-in-up">
+    <div th:if="${success}" class="alert alert-success" th:text="${success}"></div>
+    <div th:if="${error}" class="alert alert-danger" th:text="${error}"></div>
+
+    <div class="row g-4">
+        <div class="col-12 col-lg-5">
+            <div class="card shadow-lg glass-panel">
+                <div class="card-header bg-transparent border-secondary text-gold fw-bold">1. Find Available Slots</div>
+                <div class="card-body">
+                    <form th:action="@{/customer/dashboard}" method="get" class="row g-2">
+                        <div class="col-12">
+                            <label class="form-label small">Select Stylist</label>
+                            <select name="stylistId" class="form-select">
+                                <option th:each="st : ${stylists}" th:value="${st.id}" th:text="${st.name}"
+                                        th:selected="${st.id == selectedStylistId}"></option>
+                            </select>
+                        </div>
+                        <div class="col-12">
+                            <label class="form-label small">Select Date</label>
+                            <input type="date" name="date" class="form-control" th:value="${selectedDate}">
+                        </div>
+                        <div class="col-12">
+                            <button type="submit" class="btn btn-outline-warning w-100 mt-2">Check Slots</button>
+                        </div>
+                    </form>
+
+                    <hr class="border-secondary">
+                    <h6 class="fw-bold text-gold">2. Book Appointment</h6>
+                    <div th:if="${#lists.isEmpty(availableSlots)}" class="small opacity-75">
+                        No available slots for this stylist on this date.
+                    </div>
+                    <form th:if="${!#lists.isEmpty(availableSlots)}" th:action="@{/customer/book}" method="post">
+                        <div class="mb-2">
+                            <label class="form-label small">Choose Service</label>
+                            <select name="serviceId" class="form-select" required>
+                                <option th:each="s : ${services}" th:value="${s.id}"
+                                        th:text="${s.name + ' (₹' + s.price + ' • ' + s.durationMinutes + ' mins)'}"></option>
+                            </select>
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label small">Choose Time Slot</label>
+                            <select name="slotId" class="form-select" required>
+                                <option th:each="sl : ${availableSlots}" th:value="${sl.id}"
+                                        th:text="${sl.startTime + ' - ' + sl.endTime}"></option>
+                            </select>
+                        </div>
+                        <button type="submit" class="btn btn-gold w-100">Confirm Booking</button>
+                    </form>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-12 col-lg-7">
+            <div class="card shadow-lg glass-panel">
+                <div class="card-header bg-transparent border-secondary text-gold fw-bold">My Appointments</div>
+                <div class="card-body table-responsive">
+                    <table class="table table-hover align-middle mb-0">
+                        <thead>
+                        <tr>
+                            <th>Token</th>
+                            <th>Service & Stylist</th>
+                            <th>Date & Time</th>
+                            <th>Status / Wait</th>
+                            <th>Action</th>
+                        </tr>
+                        </thead>
+                        <tbody>
+                        <tr th:if="${#lists.isEmpty(myAppointments)}">
+                            <td colspan="5" class="text-center opacity-75 py-3">No appointments yet.</td>
+                        </tr>
+                        <tr th:each="a : ${myAppointments}">
+                            <td class="fw-bold text-gold" th:text="${'T-' + #numbers.formatInteger(a.tokenNumber, 2)}">T-01</td>
+                            <td>
+                                <div class="fw-semibold" th:text="${a.service.name}">Haircut</div>
+                                <small class="opacity-75" th:text="${a.stylist.name}">Rahul</small>
+                            </td>
+                            <td>
+                                <div th:text="${a.bookingDate}">2026-12-02</div>
+                                <small class="opacity-75" th:text="${a.timeSlot.startTime}">10:00</small>
+                            </td>
+                            <td>
+                                <span class="badge bg-warning text-dark" th:text="${a.status}">BOOKED</span>
+                                <div th:if="${a.status.name() == 'BOOKED'}" class="small opacity-75 mt-1">
+                                    Est. wait: <span th:text="${waitTimes.get(a.id)}">0</span> mins
+                                </div>
+                            </td>
+                            <td>
+                                <form th:if="${a.status.name() == 'BOOKED'}"
+                                      th:action="@{/customer/cancel/{id}(id=${a.id})}" method="post">
+                                    <button class="btn btn-sm btn-outline-danger" type="submit">Cancel</button>
+                                </form>
+
+                                <form th:if="${a.status.name() == 'COMPLETED' and (reviewedIds == null or !reviewedIds.contains(a.id))}"
+                                      th:action="@{/customer/review}" method="post" class="d-flex flex-column gap-1">
+                                    <input type="hidden" name="appointmentId" th:value="${a.id}">
+                                    <select name="rating" class="form-select form-select-sm">
+                                        <option value="5">⭐⭐⭐⭐⭐ (5)</option>
+                                        <option value="4">⭐⭐⭐⭐ (4)</option>
+                                        <option value="3">⭐⭐⭐ (3)</option>
+                                        <option value="2">⭐⭐ (2)</option>
+                                        <option value="1">⭐ (1)</option>
+                                    </select>
+                                    <input type="text" name="comment" class="form-control form-control-sm" placeholder="Write review..." required>
+                                    <button class="btn btn-sm btn-gold" type="submit">Submit</button>
+                                </form>
+                                <span th:if="${reviewedIds != null and reviewedIds.contains(a.id)}" class="badge bg-success">Reviewed ✓</span>
+                            </td>
+                        </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+<script>
+    function applyTheme(theme) {
+        document.documentElement.setAttribute('data-theme', theme);
+        const btn = document.getElementById('themeToggle');
+        if (btn) btn.textContent = theme === 'dark' ? '☀️ Light' : '🌙 Dark';
+    }
+    function toggleTheme() {
+        const current = document.documentElement.getAttribute('data-theme') || 'dark';
+        const next = current === 'dark' ? 'light' : 'dark';
+        localStorage.setItem('stylequeue_theme', next);
+        applyTheme(next);
+    }
+    applyTheme(localStorage.getItem('stylequeue_theme') || 'dark');
+</script>
+</body>
+</html>

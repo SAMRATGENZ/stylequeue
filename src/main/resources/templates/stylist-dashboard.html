@@ -1,0 +1,161 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Stylist Dashboard | StyleQueue</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+    <style>
+        .dash-bg {
+            background: radial-gradient(circle at 15% 15%, rgba(212, 175, 55, 0.16), transparent 40%),
+            radial-gradient(circle at 85% 80%, rgba(120, 90, 200, 0.10), transparent 45%),
+            linear-gradient(135deg, #0d0d12 0%, #171720 100%);
+            min-height: 100vh;
+            transition: background 0.45s ease;
+        }
+        [data-theme="light"] .dash-bg {
+            background: radial-gradient(circle at 15% 15%, rgba(200, 162, 50, 0.18), transparent 45%),
+            radial-gradient(circle at 85% 80%, rgba(180, 140, 80, 0.12), transparent 45%),
+            linear-gradient(135deg, #efe7da 0%, #f7f2e9 100%);
+        }
+        .glass-panel {
+            background: rgba(24, 24, 32, 0.82);
+            backdrop-filter: blur(14px);
+            border: 1px solid rgba(212, 175, 55, 0.35);
+            border-radius: 16px;
+            color: #f5f2eb;
+            transition: background 0.45s ease, color 0.45s ease;
+        }
+        [data-theme="light"] .glass-panel {
+            background: rgba(255, 252, 246, 0.88);
+            color: #1f1f24;
+        }
+        .glass-panel .table {
+            --bs-table-bg: transparent;
+            color: inherit;
+        }
+    </style>
+</head>
+<body class="dash-bg">
+<nav class="navbar navbar-dark navbar-luxury py-3">
+    <div class="container">
+        <span class="navbar-brand fw-bold brand-font text-gold"><svg width="32" height="32" viewBox="0 0 40 40" fill="none" xmlns="http://www.w3.org/2000/svg" class="me-2 align-middle"><circle cx="20" cy="20" r="18" stroke="#d4af37" stroke-width="2"/><circle cx="20" cy="20" r="14" stroke="#d4af37" stroke-width="0.8" stroke-opacity="0.55"/><text x="20" y="25" text-anchor="middle" fill="#d4af37" font-family="Playfair Display, serif" font-size="14" font-weight="700" letter-spacing="1">SQ</text></svg>Stylist Panel — <span th:text="${stylist.name}">Stylist</span></span>
+        <div class="d-flex flex-wrap gap-2 align-items-center">
+            <button id="themeToggle" class="btn btn-sm theme-toggle-btn" type="button" onclick="toggleTheme()">☀️ Light</button>
+            <a th:href="@{/queue/live}" class="btn btn-outline-warning btn-sm"><span class="live-dot"></span>Live Queue</a>
+            <form th:action="@{/logout}" method="post">
+                <button class="btn btn-outline-light btn-sm" type="submit">Logout</button>
+            </form>
+        </div>
+    </div>
+</nav>
+
+<div class="container my-4 fade-in-up">
+    <div th:if="${success}" class="alert alert-success" th:text="${success}"></div>
+
+    <div class="row g-4">
+        <div class="col-12 col-lg-4">
+            <div class="card shadow-lg glass-panel mb-3">
+                <div class="card-header bg-transparent border-secondary text-gold fw-bold">Generate Daily Time Slots</div>
+                <div class="card-body">
+                    <form th:action="@{/stylist/slots}" method="post">
+                        <div class="mb-2">
+                            <label class="form-label small">Date</label>
+                            <input type="date" name="date" class="form-control" th:value="${selectedDate}" required>
+                        </div>
+                        <div class="row g-2 mb-2">
+                            <div class="col">
+                                <label class="form-label small">Start</label>
+                                <input type="time" name="startTime" class="form-control" value="10:00" required>
+                            </div>
+                            <div class="col">
+                                <label class="form-label small">End</label>
+                                <input type="time" name="endTime" class="form-control" value="14:00" required>
+                            </div>
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label small">Slot Duration (mins)</label>
+                            <input type="number" name="interval" class="form-control" value="30" required>
+                        </div>
+                        <button type="submit" class="btn btn-gold w-100">Generate Slots</button>
+                    </form>
+                </div>
+            </div>
+
+            <div class="card shadow-lg glass-panel">
+                <div class="card-header bg-transparent border-secondary text-gold fw-bold">Slots on <span th:text="${selectedDate}"></span></div>
+                <div class="card-body">
+                    <span th:each="sl : ${slots}"
+                          th:class="${sl.status.name() == 'AVAILABLE' ? 'badge bg-success m-1' : 'badge bg-danger m-1'}"
+                          th:text="${sl.startTime + ' (' + sl.status + ')'}"></span>
+                    <div th:if="${#lists.isEmpty(slots)}" class="opacity-75 small">No slots generated yet.</div>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-12 col-lg-8">
+            <div class="card shadow-lg glass-panel">
+                <div class="card-header bg-transparent border-secondary text-gold fw-bold">Queue for <span th:text="${selectedDate}"></span></div>
+                <div class="card-body table-responsive">
+                    <table class="table table-hover align-middle mb-0">
+                        <thead>
+                        <tr>
+                            <th>Token</th>
+                            <th>Customer</th>
+                            <th>Service</th>
+                            <th>Time</th>
+                            <th>Status</th>
+                            <th>Update</th>
+                        </tr>
+                        </thead>
+                        <tbody>
+                        <tr th:if="${#lists.isEmpty(appointments)}">
+                            <td colspan="6" class="text-center opacity-75 py-3">No bookings yet.</td>
+                        </tr>
+                        <tr th:each="a : ${appointments}">
+                            <td class="fw-bold text-gold" th:text="${'T-' + #numbers.formatInteger(a.tokenNumber, 2)}">T-01</td>
+                            <td>
+                                <div th:text="${a.customer.name}">Customer</div>
+                                <small class="opacity-75" th:text="${a.customer.phone}">Phone</small>
+                            </td>
+                            <td th:text="${a.service.name}">Haircut</td>
+                            <td th:text="${a.timeSlot.startTime}">10:00</td>
+                            <td><span class="badge bg-warning text-dark" th:text="${a.status}">BOOKED</span></td>
+                            <td class="d-flex gap-1">
+                                <form th:if="${a.status.name() == 'BOOKED'}"
+                                      th:action="@{/stylist/appointment/{id}/status(id=${a.id})}" method="post">
+                                    <input type="hidden" name="status" value="IN_PROGRESS">
+                                    <button class="btn btn-sm btn-gold" type="submit">Start</button>
+                                </form>
+                                <form th:if="${a.status.name() == 'IN_PROGRESS'}"
+                                      th:action="@{/stylist/appointment/{id}/status(id=${a.id})}" method="post">
+                                    <input type="hidden" name="status" value="COMPLETED">
+                                    <button class="btn btn-sm btn-success" type="submit">Complete</button>
+                                </form>
+                            </td>
+                        </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+    function applyTheme(theme) {
+        document.documentElement.setAttribute('data-theme', theme);
+        const btn = document.getElementById('themeToggle');
+        if (btn) btn.textContent = theme === 'dark' ? '☀️ Light' : '🌙 Dark';
+    }
+    function toggleTheme() {
+        const current = document.documentElement.getAttribute('data-theme') || 'dark';
+        const next = current === 'dark' ? 'light' : 'dark';
+        localStorage.setItem('stylequeue_theme', next);
+        applyTheme(next);
+    }
+    applyTheme(localStorage.getItem('stylequeue_theme') || 'dark');
+</script>
+</body>
+</html>

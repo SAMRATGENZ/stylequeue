@@ -1,0 +1,252 @@
+@import url('https://fonts.googleapis.com/css2?family=Playfair+Display:wght@600;700&family=Poppins:wght@300;400;500;600&display=swap');
+
+:root {
+    --bg-main: #f2ece1;
+    --bg-glow-1: rgba(200, 162, 50, 0.14);
+    --bg-glow-2: rgba(168, 124, 30, 0.10);
+    --card-bg: #fcfaf6;
+    --card-border: rgba(200, 162, 50, 0.30);
+    --text-main: #1e1c1a;
+    --text-muted: #6b645c;
+    --bg-dark: #141418;
+    --gold: #c8a232;
+    --gold-light: #e8cb6b;
+}
+
+[data-theme="dark"] {
+    --bg-main: #0d0d11;
+    --bg-glow-1: rgba(212, 175, 55, 0.12);
+    --bg-glow-2: rgba(180, 130, 30, 0.08);
+    --card-bg: #181820;
+    --card-border: rgba(212, 175, 55, 0.28);
+    --text-main: #f5f2eb;
+    --text-muted: #aba498;
+}
+
+body {
+    font-family: 'Poppins', sans-serif;
+    background: radial-gradient(circle at top right, var(--bg-glow-1), transparent 45%),
+    radial-gradient(circle at bottom left, var(--bg-glow-2), transparent 45%),
+    var(--bg-main);
+    color: var(--text-main);
+    min-height: 100vh;
+    transition: background-color 0.45s ease, color 0.45s ease;
+}
+
+h1, h2, h3, .brand-font {
+    font-family: 'Playfair Display', serif;
+    letter-spacing: 0.3px;
+}
+
+.text-muted {
+    color: var(--text-muted) !important;
+    transition: color 0.45s ease;
+}
+
+.navbar-luxury {
+    background-color: var(--bg-dark) !important;
+    border-bottom: 1px solid rgba(200, 162, 50, 0.32);
+}
+
+.text-gold {
+    color: var(--gold) !important;
+}
+
+.btn-gold {
+    background: linear-gradient(135deg, var(--gold-light), var(--gold));
+    color: #141418;
+    font-weight: 600;
+    border: none;
+    transition: transform 0.25s ease, box-shadow 0.25s ease;
+}
+
+.btn-gold:hover {
+    background: linear-gradient(135deg, #f3dc8a, var(--gold));
+    color: #141418;
+    transform: translateY(-2px);
+    box-shadow: 0 8px 22px rgba(200, 162, 50, 0.32);
+}
+
+.theme-toggle-btn {
+    border: 1px solid rgba(212, 175, 55, 0.5);
+    color: var(--gold-light);
+    background: rgba(255, 255, 255, 0.05);
+    transition: transform 0.3s ease, background-color 0.3s ease;
+}
+
+.theme-toggle-btn:hover {
+    transform: scale(1.06);
+    background: rgba(212, 175, 55, 0.18);
+    color: #fff;
+}
+
+.hero-banner {
+    background: linear-gradient(rgba(18, 18, 22, 0.68), rgba(18, 18, 22, 0.85)),
+    url('../images/hero-salon.jpeg') center/cover no-repeat;
+    min-height: 460px;
+    padding: 60px 0;
+    display: flex;
+    align-items: center;
+    color: #fff;
+}
+
+.salon-card {
+    background-color: var(--card-bg);
+    color: var(--text-main);
+    border: 1px solid var(--card-border);
+    border-radius: 16px;
+    overflow: hidden;
+    box-shadow: 0 10px 26px rgba(15, 15, 20, 0.08);
+    transition: transform 0.3s ease, box-shadow 0.3s ease, background-color 0.45s ease, color 0.45s ease, border-color 0.45s ease;
+}
+
+.salon-card:hover {
+    transform: translateY(-6px);
+    border-color: var(--gold);
+    box-shadow: 0 16px 34px rgba(200, 162, 50, 0.18) !important;
+}
+
+.service-img {
+    height: 195px;
+    object-fit: cover;
+}
+
+.section-divider {
+    width: 60px;
+    height: 3px;
+    background: linear-gradient(90deg, var(--gold), var(--gold-light));
+    margin: 10px auto 0;
+    border-radius: 2px;
+}
+
+@keyframes fadeInUp {
+    from { opacity: 0; transform: translateY(18px); }
+    to { opacity: 1; transform: translateY(0); }
+}
+
+.fade-in-up {
+    animation: fadeInUp 0.65s ease-out forwards;
+}
+
+@keyframes pulseLive {
+    0%, 100% { opacity: 1; transform: scale(1); }
+    50% { opacity: 0.4; transform: scale(1.25); }
+}
+
+.live-dot {
+    display: inline-block;
+    width: 10px;
+    height: 10px;
+    background-color: #22c55e;
+    border-radius: 50%;
+    margin-right: 6px;
+    animation: pulseLive 1.4s infinite;
+}
+
+@media (max-width: 768px) {
+    .hero-slide-img { height: 420px; }
+    .hero-overlay-content { text-align: center; padding: 0 12px; }
+    .hero-overlay-content h1 { font-size: 1.65rem; line-height: 1.25; }
+    .hero-overlay-content .lead { font-size: 0.9rem; margin-bottom: 1rem !important; }
+    .hero-overlay-content .btn-lg { font-size: 0.9rem; padding: 8px 18px; }
+}
+.salon-card {
+    position: relative;
+}
+
+.salon-card .service-img {
+    transition: transform 0.55s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.salon-card:hover .service-img {
+    transform: scale(1.08);
+}
+
+.salon-card::after {
+    content: "";
+    position: absolute;
+    top: 0;
+    left: -120%;
+    width: 60%;
+    height: 100%;
+    background: linear-gradient(120deg, transparent, rgba(212, 175, 55, 0.22), transparent);
+    transition: left 0.65s ease;
+    pointer-events: none;
+}
+
+.salon-card:hover::after {
+    left: 130%;
+}
+
+.reveal-card {
+    opacity: 0;
+    transform: translateY(28px) scale(0.97);
+    transition: opacity 0.65s ease, transform 0.65s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.reveal-card.show {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+}
+.salon-card:active {
+    transform: translateY(-6px) scale(0.99);
+    border-color: var(--gold);
+    box-shadow: 0 16px 34px rgba(200, 162, 50, 0.22) !important;
+}
+
+.salon-card:active .service-img {
+    transform: scale(1.08);
+}
+
+.salon-card:active::after {
+    left: 130%;
+}
+
+@media (hover: none) {
+    .salon-card.show::after {
+        animation: mobileShimmer 3.5s ease-in-out infinite;
+    }
+    @keyframes mobileShimmer {
+        0%, 60% { left: -120%; }
+        100% { left: 130%; }
+    }
+}
+html {
+    scroll-behavior: smooth;
+}
+
+::-webkit-scrollbar {
+    width: 8px;
+}
+::-webkit-scrollbar-track {
+    background: #141418;
+}
+::-webkit-scrollbar-thumb {
+    background: linear-gradient(180deg, var(--gold-light), var(--gold));
+    border-radius: 10px;
+}
+
+.stats-strip {
+    background: linear-gradient(135deg, #141418 0%, #1d1d26 100%);
+    border-top: 1px solid rgba(212, 175, 55, 0.3);
+    border-bottom: 1px solid rgba(212, 175, 55, 0.3);
+    color: #f5f2eb;
+}
+.btn-gold {
+    position: relative;
+    overflow: hidden;
+}
+.btn-gold::after {
+    content: "";
+    position: absolute;
+    top: 0;
+    left: -100%;
+    width: 55%;
+    height: 100%;
+    background: linear-gradient(120deg, transparent, rgba(255, 255, 255, 0.45), transparent);
+    animation: btnShine 3.2s infinite;
+}
+@keyframes btnShine {
+    0%, 65% { left: -100%; }
+    100% { left: 130%; }
+}
