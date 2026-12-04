@@ -103,6 +103,10 @@
                 <label class="form-label small">Password</label>
                 <input type="password" name="password" class="form-control" required>
             </div>
+            <div class="mb-3 d-none" id="inviteCodeBox">
+                <label class="form-label small text-gold">Studio Invite Code</label>
+                <input type="text" name="inviteCode" id="inviteInput" class="form-control" placeholder="Enter salon code">
+            </div>
             <button type="submit" id="submitBtn" class="btn btn-gold w-100 py-2 mt-1">Register as Customer</button>
         </form>
 
@@ -128,6 +132,8 @@
                 : 'Register as a Salon Client';
             document.getElementById('nameLabel').textContent = isStylist ? 'Stylist Full Name' : 'Full Name';
             document.getElementById('submitBtn').textContent = isStylist ? 'Register as Hairstylist' : 'Register as Customer';
+            document.getElementById('inviteCodeBox').classList.toggle('d-none', !isStylist);
+            document.getElementById('inviteInput').required = isStylist;
             form.classList.remove('switching');
         }, 160);
     }
